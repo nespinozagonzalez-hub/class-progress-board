@@ -1,0 +1,1731 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Tablero Gamificado - MultiCurso (v4)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --bg: #f3f4ff;
+      --card: #ffffff;
+      --card-soft: #e0f2fe;
+      --accent: #0ea5e9;
+      --accent-2: #f973a2;
+      --accent-soft: rgba(14,165,233,0.15);
+      --accent-soft-2: rgba(249,115,158,0.18);
+      --text-main: #0f172a;
+      --text-muted: #6b7280;
+      --border-subtle: #d1d5db;
+      --danger: #e11d48;
+      --good: #059669;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #e0f2fe 0, var(--bg) 50%, #e5e7f5 100%);
+      color: var(--text-main);
+      display: flex;
+      justify-content: center;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 1200px;
+      margin: 16px;
+      padding: 16px 16px 24px;
+      border-radius: 20px;
+      background: #ffffff;
+      box-shadow:
+        0 12px 30px rgba(15, 23, 42, 0.12);
+      border: 1px solid rgba(148, 163, 184, 0.4);
+    }
+
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border-subtle);
+      margin-bottom: 10px;
+    }
+
+    .header-main {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .logo-badge {
+      width: 50px;
+      height: 50px;
+      border-radius: 16px;
+      background: radial-gradient(circle at 30% 20%, #fb7185 0, #ec4899 30%, #38bdf8 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      box-shadow: 0 0 30px rgba(248, 113, 113, 0.6);
+      flex-shrink: 0;
+    }
+
+    .title-block h1 {
+      margin: 0;
+      font-size: 1.3rem;
+    }
+
+    .title-block p {
+      margin: 2px 0 0;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .field-inline {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+    }
+
+    .field-inline label {
+      color: var(--text-muted);
+    }
+
+    .select-inline {
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      background: #ffffff;
+      color: var(--text-main);
+      padding: 4px 8px;
+      font-size: 0.8rem;
+    }
+
+    .btn {
+      border-radius: 999px;
+      border: 1px solid transparent;
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, transform 0.06s, box-shadow 0.15s;
+      position: relative;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent-2) 100%);
+      color: #0f172a;
+      border-color: #f9a8d4;
+      font-weight: 600;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.5);
+    }
+
+    .btn-ghost {
+      background: #e5e7eb;
+      color: var(--text-muted);
+      border-color: var(--border-subtle);
+    }
+
+    .btn-small {
+      padding: 4px 8px;
+      font-size: 0.76rem;
+    }
+
+    .btn-danger {
+      background: #fee2e2;
+      border-color: #fecaca;
+      color: #991b1b;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+      box-shadow: none;
+    }
+
+    .small-muted {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    /* Tooltips */
+    [data-tooltip] {
+      position: relative;
+    }
+    [data-tooltip]:hover::after {
+      content: attr(data-tooltip);
+      position: absolute;
+      background: #0ea5e9;
+      color: #ffffff;
+      padding: 4px 6px;
+      border-radius: 6px;
+      font-size: 0.7rem;
+      top: -26px;
+      left: 50%;
+      transform: translateX(-50%);
+      white-space: nowrap;
+      z-index: 999;
+      box-shadow: 0 2px 6px rgba(15,23,42,0.4);
+    }
+
+    /* Welcome box */
+    .welcome-box {
+      background: linear-gradient(135deg, rgba(191,219,254,0.6), rgba(253,213,225,0.7));
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+      font-size: 0.9rem;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    }
+
+    .welcome-box h3 {
+      margin: 0 0 6px;
+      font-size: 1rem;
+      color: var(--text-main);
+    }
+
+    .welcome-box p {
+      margin: 4px 0;
+      color: var(--text-muted);
+      line-height: 1.3rem;
+    }
+
+    /* Tabs de cursos */
+    .tabs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .tab {
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      background: #e5e7eb;
+      font-size: 0.8rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tab.active {
+      background: linear-gradient(135deg, #bfdbfe, #fecaca);
+      border-color: #a5b4fc;
+      font-weight: 600;
+    }
+
+    .tab span.close {
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    .layout-top {
+      display: grid;
+      grid-template-columns: minmax(0, 2.1fr) minmax(0, 1.9fr);
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 1000px) {
+      .layout-top {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: radial-gradient(circle at top left, var(--card-soft) 0, var(--card) 60%, #f9fafb 100%);
+      border-radius: 16px;
+      padding: 12px 12px 14px;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .card h2 {
+      margin: 0 0 6px;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .card p {
+      margin: 0 0 8px;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      font-size: 0.75rem;
+      color: var(--text-main);
+      margin-bottom: 6px;
+    }
+
+    .badge span {
+      font-size: 0.8rem;
+    }
+
+    /* Importar estudiantes */
+    .import-box {
+      margin-top: 6px;
+      padding: 8px;
+      border-radius: 12px;
+      background: #e0f2fe;
+      border: 1px dashed var(--border-subtle);
+      font-size: 0.78rem;
+    }
+
+    .import-box textarea {
+      width: 100%;
+      margin-top: 4px;
+      border-radius: 8px;
+      border: 1px solid var(--border-subtle);
+      padding: 6px;
+      font-size: 0.78rem;
+      min-height: 60px;
+      resize: vertical;
+      background: #ffffff;
+      color: var(--text-main);
+    }
+
+    .import-box textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent-soft);
+    }
+
+    .table-wrapper {
+      margin-top: 10px;
+      max-height: 320px;
+      overflow: auto;
+      border-radius: 12px;
+      border: 1px solid var(--border-subtle);
+      background: #ffffff;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+    }
+
+    thead {
+      position: sticky;
+      top: 0;
+      background: #e5f0ff;
+      z-index: 1;
+    }
+
+    th, td {
+      padding: 6px 8px;
+      border-bottom: 1px solid var(--border-subtle);
+      text-align: left;
+    }
+
+    th {
+      font-weight: 600;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .xp-bar {
+      position: relative;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: #e5e7eb;
+      overflow: hidden;
+    }
+
+    .xp-bar-fill {
+      width: 0;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      transition: width 0.2s ease-out;
+    }
+
+    .xp-num {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .table-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 3px;
+    }
+
+    .tag-pill {
+      padding: 2px 6px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      border: 1px solid transparent;
+    }
+
+    .tag-insignia {
+      border-color: rgba(251, 113, 133, 0.5);
+      background: var(--accent-soft-2);
+      color: #9d174d;
+    }
+
+    .tag-item {
+      border-color: rgba(56, 189, 248, 0.6);
+      background: rgba(191, 219, 254, 0.9);
+      color: #0369a1;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .tag-item button {
+      border: none;
+      background: transparent;
+      color: inherit;
+      font-size: 0.78rem;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .tag-section-label {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-right: 2px;
+    }
+
+    .actions-cell {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    /* Panel derecho */
+    .grid-right {
+      display: grid;
+      grid-template-rows: auto auto;
+      gap: 8px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 6px;
+      font-size: 0.8rem;
+    }
+
+    .field-group label {
+      color: var(--text-muted);
+    }
+
+    .field-group input,
+    .field-group select {
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      background: #ffffff;
+      color: var(--text-main);
+      padding: 5px 8px;
+      font-size: 0.8rem;
+    }
+
+    .field-group input:focus,
+    .field-group select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent-soft);
+    }
+
+    .log-box {
+      margin-top: 6px;
+      padding: 6px 8px;
+      border-radius: 10px;
+      background: #f1f5f9;
+      border: 1px dashed var(--border-subtle);
+      font-size: 0.76rem;
+      max-height: 150px;
+      overflow: auto;
+      color: var(--text-muted);
+    }
+
+    .select-student {
+      width: 100%;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      background: #ffffff;
+      color: var(--text-main);
+      padding: 4px 8px;
+      font-size: 0.78rem;
+    }
+
+    /* Mercadito */
+    .shop-card {
+      border-radius: 12px;
+      padding: 8px 10px;
+      background: var(--accent-soft-2);
+      border: 1px solid rgba(248, 113, 113, 0.5);
+      font-size: 0.8rem;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .shop-card-title {
+      font-weight: 600;
+      margin-bottom: 1px;
+    }
+
+    .shop-card p {
+      margin: 0;
+      font-size: 0.75rem;
+    }
+
+    .shop-price {
+      font-size: 0.76rem;
+      color: var(--danger);
+    }
+
+    .shop-actions {
+      margin-top: 4px;
+      display: flex;
+      justify-content: space-between;
+      gap: 4px;
+      align-items: center;
+    }
+
+    .shop-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .message {
+      margin-top: 6px;
+      font-size: 0.78rem;
+      color: var(--accent-2);
+      min-height: 1em;
+    }
+
+    /* Tour interactivo */
+    .tour-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15,23,42,0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 2000;
+    }
+
+    .tour-step-box {
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 14px 16px;
+      max-width: 380px;
+      width: 90%;
+      box-shadow: 0 18px 40px rgba(15,23,42,0.35);
+      border: 1px solid #bfdbfe;
+    }
+
+    .tour-step-box h3 {
+      margin: 0 0 6px;
+      font-size: 1rem;
+    }
+
+    .tour-step-box p {
+      margin: 0 0 10px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .tour-controls {
+      display: flex;
+      justify-content: flex-end;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .tour-checkbox {
+      margin-top: 6px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .tour-highlight {
+      box-shadow: 0 0 0 3px #f973a2, 0 0 12px rgba(249,115,158,0.8);
+      border-radius: 8px;
+      position: relative;
+      z-index: 1001;
+    }
+
+  </style>
+</head>
+<body>
+<div class="app">
+  <header class="header">
+    <div class="header-main">
+      <div class="logo-badge">🎓</div>
+      <div class="title-block">
+        <h1>Tablero Gamificado de Estudiantes</h1>
+        <p>Multi-curso, puntos, niveles, insignias, eventos y mercadito en un solo panel.</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <div class="field-inline">
+        <label for="currencySelect">Tipo de puntos:</label>
+        <select id="currencySelect" class="select-inline" data-tooltip="Cambia el nombre de la moneda de juego">
+          <option value="Puntos">Puntos</option>
+          <option value="Gemas">Gemas</option>
+          <option value="Rupias">Rupias</option>
+          <option value="Oro">Oro</option>
+          <option value="XP">XP</option>
+        </select>
+      </div>
+      <button id="resetAllBtn" class="btn btn-danger btn-small" data-tooltip="Borra todos los cursos y datos">
+        🧹 Reiniciar todo
+      </button>
+    </div>
+  </header>
+
+  <!-- Bienvenida fija -->
+  <div id="welcomeBox" class="welcome-box">
+    <h3>🎓 Bienvenido/a al Tablero Gamificado</h3>
+    <p>
+      Para comenzar:
+      <br>1️⃣ Crea tu primer curso con el botón <strong>“Nuevo curso”</strong>.
+      <br>2️⃣ Luego importa tu lista de estudiantes. Se asignarán automáticamente al curso activo.
+      <br>3️⃣ Repite este proceso cada vez que crees nuevas pestañas de curso.
+    </p>
+    <p>
+      Una vez configurado, podrás usar puntos, niveles, insignias, eventos y el mercadito gamificado para gestionar tu experiencia en el aula.
+    </p>
+  </div>
+
+  <!-- TABS DE CURSOS -->
+  <div class="tabs" id="coursesTabs">
+    <!-- tabs dinámicas -->
+  </div>
+
+  <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+    <div class="small-muted" id="activeCourseInfo"></div>
+    <div style="display:flex; gap:6px; flex-wrap:wrap;">
+      <button id="addCourseBtn" class="btn btn-ghost btn-small"
+              data-tooltip="Crear una nueva pestaña de curso (ej: 1° Medio B)">
+        ➕ Nuevo curso
+      </button>
+      <button id="resetCourseBtn" class="btn btn-ghost btn-small"
+              data-tooltip="Reinicia SOLO el curso actual">
+        ♻️ Reiniciar curso
+      </button>
+      <button id="deleteCourseBtn" class="btn btn-ghost btn-small"
+              data-tooltip="Elimina la pestaña del curso actual">
+        🗑️ Eliminar curso
+      </button>
+    </div>
+  </div>
+
+  <!-- PARTE SUPERIOR: Estudiantes + Eventos/Insignias -->
+  <div class="layout-top">
+    <!-- COLUMNA IZQUIERDA: ESTUDIANTES -->
+    <section class="card">
+      <div class="badge"><span>🧑‍🎓</span> Estudiantes</div>
+      <h2>Lista de estudiantes y progreso</h2>
+      <p>Importa estudiantes desde Excel / Sheets. Se asociarán automáticamente al curso activo (la pestaña seleccionada).</p>
+
+      <div class="import-box">
+        <div>1. Copia tus datos desde Excel / Sheets, incluyendo la fila de títulos.</div>
+        <div>2. Pégalos aquí y haz clic en “Importar estudiantes”.</div>
+        <textarea id="importArea" placeholder="Ejemplo:
+Nombre
+Ana Pérez
+Juan Soto"></textarea>
+        <div style="margin-top:4px; display:flex; justify-content:space-between; gap:6px;">
+          <button id="importBtn" class="btn btn-primary btn-small"
+                  data-tooltip="Lee la lista pegada y crea los estudiantes en este curso">
+            📥 Importar estudiantes
+          </button>
+          <span class="small-muted">Solo se guardan en este navegador.</span>
+        </div>
+      </div>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+          <tr>
+            <th>Nombre</th>
+            <th>Curso</th>
+            <th>Nivel / Progreso</th>
+            <th>Insignias / Items</th>
+            <th>Acciones</th>
+          </tr>
+          </thead>
+          <tbody id="studentsTableBody">
+          <!-- filas dinámicas -->
+          </tbody>
+        </table>
+      </div>
+
+      <div class="message" id="mainMessage"></div>
+    </section>
+
+    <!-- COLUMNA DERECHA: EVENTOS E INSIGNIAS -->
+    <section class="card">
+      <div class="badge"><span>⚙️</span> Herramientas para el curso</div>
+      <h2>Eventos e insignias</h2>
+      <p>Gestiona puntos por actividades y asigna insignias al curso activo.</p>
+
+      <div class="grid-right">
+        <div>
+          <div class="badge" style="background:var(--accent-soft); margin-bottom:4px;">
+            <span>🎉</span> Eventos para todo el curso
+          </div>
+          <div class="field-group">
+            <label for="eventName">Nombre del evento</label>
+            <input id="eventName" type="text" placeholder="Ej: Desafío de laboratorio, Debate, Proyecto final..." />
+          </div>
+          <div class="field-group">
+            <label for="eventAmount">Puntos a otorgar (por estudiante)</label>
+            <input id="eventAmount" type="number" min="1" value="10" />
+          </div>
+          <button id="givePointsAll" class="btn btn-primary btn-small"
+                  data-tooltip="Otorga puntos a todos los estudiantes del curso activo">
+            ✨ Otorgar puntos al curso
+          </button>
+        </div>
+
+        <div>
+          <div class="badge" style="background:var(--accent-soft-2); margin-bottom:4px;">
+            <span>🏅</span> Insignias rápidas
+          </div>
+          <div class="field-group">
+            <label for="badgeStudentSelect">Estudiante</label>
+            <select id="badgeStudentSelect" class="select-student">
+              <option value="">Selecciona un estudiante...</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label for="badgeType">Insignia</label>
+            <select id="badgeType">
+              <option value="Participación destacada">Participación destacada</option>
+              <option value="Trabajo en equipo">Trabajo en equipo</option>
+              <option value="Creatividad">Creatividad</option>
+              <option value="Esfuerzo sostenido">Esfuerzo sostenido</option>
+              <option value="Líder positivo">Líder positivo</option>
+            </select>
+          </div>
+          <button id="giveBadge" class="btn btn-primary btn-small"
+                  data-tooltip="Asigna la insignia seleccionada al estudiante elegido">
+            🏅 Asignar insignia
+          </button>
+        </div>
+      </div>
+
+      <div class="log-box" id="eventLog">
+        <!-- log -->
+      </div>
+    </section>
+  </div>
+
+  <!-- PARTE INFERIOR: MERCADITO -->
+  <section class="card">
+    <div class="badge" style="background:var(--accent-soft-2); margin-bottom:4px;">
+      <span>🛒</span> Mercadito gamificado
+    </div>
+    <h2>Recompensas canjeables</h2>
+    <p>Selecciona un estudiante del curso activo y permite que use sus puntos para canjear recompensas. Los ítems quedan registrados y se pueden “usar” cuando corresponda.</p>
+
+    <div class="field-group">
+      <label for="shopStudentSelect">Estudiante del curso activo</label>
+      <select id="shopStudentSelect" class="select-student">
+        <option value="">Selecciona un estudiante...</option>
+      </select>
+    </div>
+
+    <div class="shop-grid" id="shopItems">
+      <!-- 15 recompensas -->
+      <div class="shop-card" data-item="Comodín en evaluación" data-cost="30">
+        <div class="shop-card-title">🎟️ Comodín en evaluación</div>
+        <p>Puede descartar una pregunta o mejorar en +0,2 una nota.</p>
+        <div class="shop-actions">
+          <span class="shop-price"></span>
+          <button class="btn btn-small btn-ghost shop-buy"
+                  data-tooltip="Canjear esta recompensa para el estudiante seleccionado">
+            Canjear
+          </button>
+        </div>
+      </div>
+
+      <div class="shop-card" data-item="Líder por un día" data-cost="20">
+        <div class="shop-card-title">⭐ Líder por un día</div>
+        <p>Guía una dinámica, juego o actividad de apertura.</p>
+        <div class="shop-actions">
+          <span class="shop-price"></span>
+          <button class="btn btn-small btn-ghost shop-buy"
+                  data-tooltip="Canjear esta recompensa para el estudiante seleccionado">
+            Canjear
+          </button>
+        </div>
+      </div>
+
+      <div class="shop-card" data-item="Música durante el trabajo" data-cost="15">
+        <div class="shop-card-title">🎧 Música durante el trabajo</div>
+        <p>Puede trabajar con audífonos en una actividad.</p>
+        <div class="shop-actions">
+          <span class="shop-price"></span>
+          <button class="btn btn-small btn-ghost shop-buy"
+                  data-tooltip="Canjear esta recompensa para el estudiante seleccionado">
+            Canjear
+          </button>
+        </div>
+      </div>
+
+      <div class="shop-card" data-item="Entrega extendida (+1 día)" data-cost="25">
+        <div class="shop-card-title">🗓️ Entrega extendida (+1 día)</div>
+        <p>Un día extra para entregar una actividad sin penalización.</p>
+        <div class="shop-actions">
+          <span class="shop-price"></span>
+          <button class="btn btn-small btn-ghost shop-buy"
+                  data-tooltip="Canjear esta recompensa para el estudiante seleccionado">
+            Canjear
+          </button>
+        </div>
+      </div>
+
+      <div class="shop-card" data-item="Salir 5 minutos antes" data-cost="35">
+        <div class="shop-card-title">🚪 Salir 5 minutos antes</div>
+        <p>Puede retirarse unos minutos antes al final de la clase (cuando sea apropiado).</p>
+        <div class="shop-actions">
+          <span class="shop-price"></span>
+          <button class="btn btn-small btn-ghost shop-buy"
+                  data-tooltip="Canjear esta recompensa para el estudiante seleccionado">
+            Canjear
+          </button>
+        </div>
+      </div>
+
+      <div class="shop-card" data-item="Cambiar de puesto por un día" data-cost="10">
+        <div class="shop-card-title">🔁 Cambiar de puesto por un día</div>
+        <p>Elige dónde sentarse durante una clase.</p>
+        <div class="shop-actions">
+          <span class="shop-price"></span>
+          <button class="btn btn-small btn-ghost shop-buy"
+                  data-tooltip="Canjear esta recompensa para el estudiante seleccionado">
+            Canjear
+          </button>
+        </div>
+      </div>
+
+      <div class="shop-card" data-item="Trabajar con un compañero elegido" data-cost="15">
+        <div class="shop-card-title">👥 Trabajar con un compañero elegido</div>
+        <p>Puede escoger a un compañero para una actividad en parejas.</p>
+        <div class="shop-actions">
+          <span class="shop-price"></span>
+          <button class="btn btn-small btn-ghost shop-buy"
+                  data-tooltip="Canjear esta recompensa para el estudiante seleccionado">
+            Canjear
+          </button>
+        </div>
+      </div>
+
+      <div class="shop-card" data-item="Pregunta extra para subir nota" data-cost="40">
+        <div class="shop-card-title">⬆️ Pregunta extra para subir nota</div>
+        <p>Acceso a una pregunta extra que puede mejorar su calificación.</p>
+        <div class="shop-actions">
+          <span class="shop-price"></span>
+          <button class="btn btn-small btn-ghost shop-buy"
+                  data-tooltip="Canjear esta recompensa para el estudiante seleccionado">
+            Canjear
+          </button>
+        </div>
+      </div>
+
+      <div class="shop-card" data-item="Salto de tarea práctica" data-cost="45">
+        <div class="shop-card-title">📘 Salto de tarea práctica</div>
+        <p>Puede dejar sin hacer una tarea corta de práctica (no sumativa).</p>
+        <div class="shop-actions">
+          <span class="shop-price"></span>
+          <button class="btn btn-small btn-ghost shop-buy"
+                  data-tooltip="Canjear esta recompensa para el estudiante seleccionado">
+            Canjear
+          </button>
+        </div>
+      </div>
+
+      <div class="shop-card" data-item="Elegir minijuego de cierre" data-cost="15">
+        <div class="shop-card-title">🎲 Elegir minijuego de cierre</div>
+        <p>Escoge el juego corto con el que termina la clase.</p>
+        <div class="shop-actions">
+          <span class="shop-price"></span>
+          <button class="btn btn-small btn-ghost shop-buy"
+                  data-tooltip="Canjear esta recompensa para el estudiante seleccionado">
+            Canjear
+          </button>
+        </div>
+      </div>
+
+      <div class="shop-card" data-item="Bonificación de participación" data-cost="25">
+        <div class="shop-card-title">📢 Bonificación de participación</div>
+        <p>Se registra una mención especial por participación en el libro del curso.</p>
+        <div class="shop-actions">
+          <span class="shop-price"></span>
+          <button class="btn btn-small btn-ghost shop-buy"
+                  data-tooltip="Canjear esta recompensa para el estudiante seleccionado">
+            Canjear
+          </button>
+        </div>
+      </div>
+
+      <div class="shop-card" data-item="Día sin ser llamado al azar" data-cost="20">
+        <div class="shop-card-title">🙈 Día sin ser llamado al azar</div>
+        <p>Evita ser elegido al azar para responder durante una clase.</p>
+        <div class="shop-actions">
+          <span class="shop-price"></span>
+          <button class="btn btn-small btn-ghost shop-buy"
+                  data-tooltip="Canjear esta recompensa para el estudiante seleccionado">
+            Canjear
+          </button>
+        </div>
+      </div>
+
+      <div class="shop-card" data-item="Elegir tema de ejemplo" data-cost="20">
+        <div class="shop-card-title">🧠 Elegir tema de ejemplo</div>
+        <p>Elige un tema o ejemplo que se usará para explicar un contenido.</p>
+        <div class="shop-actions">
+          <span class="shop-price"></span>
+          <button class="btn btn-small btn-ghost shop-buy"
+                  data-tooltip="Canjear esta recompensa para el estudiante seleccionado">
+            Canjear
+          </button>
+        </div>
+      </div>
+
+      <div class="shop-card" data-item="Pista adicional en actividad" data-cost="15">
+        <div class="shop-card-title">💡 Pista adicional en actividad</div>
+        <p>Recibe una pista extra en un ejercicio o desafío complejo.</p>
+        <div class="shop-actions">
+          <span class="shop-price"></span>
+          <button class="btn btn-small btn-ghost shop-buy"
+                  data-tooltip="Canjear esta recompensa para el estudiante seleccionado">
+            Canjear
+          </button>
+        </div>
+      </div>
+
+      <div class="shop-card" data-item="Asiento VIP por un día" data-cost="30">
+        <div class="shop-card-title">👑 Asiento VIP por un día</div>
+        <p>Usa un asiento especial (o zona elegida) durante la clase.</p>
+        <div class="shop-actions">
+          <span class="shop-price"></span>
+          <button class="btn btn-small btn-ghost shop-buy"
+                  data-tooltip="Canjear esta recompensa para el estudiante seleccionado">
+            Canjear
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="message" id="shopMessage"></div>
+  </section>
+</div>
+
+<!-- Tour interactivo -->
+<div id="tourOverlay" class="tour-overlay">
+  <div class="tour-step-box">
+    <h3 id="tourTitle"></h3>
+    <p id="tourText"></p>
+    <div class="tour-controls">
+      <button id="tourSkipBtn" class="btn btn-ghost btn-small">Saltar tour</button>
+      <button id="tourNextBtn" class="btn btn-primary btn-small">Siguiente</button>
+    </div>
+    <label class="tour-checkbox">
+      <input type="checkbox" id="tourDontShow" />
+      No volver a mostrar este tour
+    </label>
+  </div>
+</div>
+
+<script>
+  const STORAGE_KEY = "tablero_gamificado_v4";
+
+  const baseState = {
+    currency: "Puntos",
+    courses: [], // {id, name, students:[]}
+    activeCourseId: null,
+    tourCompleted: false
+  };
+
+  const baseStudentTemplate = {
+    id: "",
+    name: "",
+    group: "",
+    level: 1,
+    xp: 0,
+    xpForNext: 50,
+    totalPoints: 0,
+    badges: [],
+    items: []
+  };
+
+  function deepClone(obj) {
+    return JSON.parse(JSON.stringify(obj));
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return deepClone(baseState);
+      const parsed = JSON.parse(raw);
+      return {
+        ...deepClone(baseState),
+        ...parsed,
+        courses: Array.isArray(parsed.courses) ? parsed.courses : [],
+        tourCompleted: typeof parsed.tourCompleted === "boolean" ? parsed.tourCompleted : false
+      };
+    } catch (e) {
+      console.error("Error al cargar estado:", e);
+      return deepClone(baseState);
+    }
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {
+      console.error("Error al guardar estado:", e);
+    }
+  }
+
+  function xpNeededForLevel(level) {
+    return 50 + (level - 1) * 25;
+  }
+
+  let state = loadState();
+
+  function createDemoCourseIfNeeded() {
+    if (state.courses.length > 0) return;
+
+    const id = "curso-demo-" + Date.now();
+    const demoStudents = [
+      { name: "Ana Pérez", level: 2, xp: 20, totalPoints: 70 },
+      { name: "Juan Soto", level: 1, xp: 10, totalPoints: 30 },
+      { name: "María Contreras", level: 3, xp: 40, totalPoints: 120 },
+      { name: "Diego Martínez", level: 2, xp: 35, totalPoints: 80 },
+      { name: "Sofía Rivas", level: 1, xp: 5, totalPoints: 25 }
+    ];
+
+    const students = demoStudents.map((ds, idx) => {
+      const st = deepClone(baseStudentTemplate);
+      st.id = "demo-st-" + Date.now() + "-" + idx;
+      st.name = ds.name;
+      st.group = "Clase Demo";
+      st.level = ds.level;
+      st.xpForNext = xpNeededForLevel(st.level);
+      st.xp = Math.min(ds.xp, st.xpForNext - 5);
+      st.totalPoints = ds.totalPoints;
+      if (idx === 0) {
+        st.badges.push({ name: "Participación destacada", date: "2025-01-01" });
+        st.items.push({ id: "demo-it-1", name: "Comodín en evaluación", cost: 30, date: "2025-01-02", status: "disponible" });
+      }
+      if (idx === 2) {
+        st.badges.push({ name: "Líder positivo", date: "2025-01-03" });
+      }
+      return st;
+    });
+
+    state.courses.push({
+      id,
+      name: "Clase Demo",
+      students
+    });
+    state.activeCourseId = id;
+  }
+
+  createDemoCourseIfNeeded();
+
+  if (!state.activeCourseId && state.courses.length) {
+    state.activeCourseId = state.courses[0].id;
+  }
+
+  saveState();
+
+  function getActiveCourse() {
+    return state.courses.find(c => c.id === state.activeCourseId) || state.courses[0];
+  }
+
+  function currencyName() {
+    return state.currency || "Puntos";
+  }
+
+  // DOM refs
+  const currencySelect = document.getElementById("currencySelect");
+  const resetAllBtn = document.getElementById("resetAllBtn");
+
+  const coursesTabs = document.getElementById("coursesTabs");
+  const activeCourseInfo = document.getElementById("activeCourseInfo");
+  const addCourseBtn = document.getElementById("addCourseBtn");
+  const resetCourseBtn = document.getElementById("resetCourseBtn");
+  const deleteCourseBtn = document.getElementById("deleteCourseBtn");
+
+  const importArea = document.getElementById("importArea");
+  const importBtn = document.getElementById("importBtn");
+  const studentsTableBody = document.getElementById("studentsTableBody");
+  const mainMessage = document.getElementById("mainMessage");
+
+  const eventNameInput = document.getElementById("eventName");
+  const eventAmountInput = document.getElementById("eventAmount");
+  const givePointsAllBtn = document.getElementById("givePointsAll");
+  const badgeStudentSelect = document.getElementById("badgeStudentSelect");
+  const badgeTypeSelect = document.getElementById("badgeType");
+  const giveBadgeBtn = document.getElementById("giveBadge");
+  const eventLog = document.getElementById("eventLog");
+
+  const shopStudentSelect = document.getElementById("shopStudentSelect");
+  const shopItemsContainer = document.getElementById("shopItems");
+  const shopMessage = document.getElementById("shopMessage");
+
+  // Tour DOM
+  const tourOverlay = document.getElementById("tourOverlay");
+  const tourTitleEl = document.getElementById("tourTitle");
+  const tourTextEl = document.getElementById("tourText");
+  const tourNextBtn = document.getElementById("tourNextBtn");
+  const tourSkipBtn = document.getElementById("tourSkipBtn");
+  const tourDontShowCheckbox = document.getElementById("tourDontShow");
+
+  let messageTimeout = null;
+  let tourActive = false;
+  let currentTourIndex = 0;
+
+  function showMessage(el, text, important = false) {
+    el.textContent = text;
+    if (!important) {
+      if (messageTimeout) clearTimeout(messageTimeout);
+      messageTimeout = setTimeout(() => {
+        if (el.textContent === text) el.textContent = "";
+      }, 5000);
+    }
+  }
+
+  // Currency
+  currencySelect.value = state.currency || "Puntos";
+  currencySelect.addEventListener("change", () => {
+    state.currency = currencySelect.value;
+    saveState();
+    renderAll();
+  });
+
+  // Reset global
+  resetAllBtn.addEventListener("click", () => {
+    if (!confirm("¿Seguro que quieres borrar TODOS los cursos y datos guardados en este dispositivo?")) return;
+    localStorage.removeItem(STORAGE_KEY);
+    state = deepClone(baseState);
+    createDemoCourseIfNeeded();
+    saveState();
+    renderAll();
+    showMessage(mainMessage, "Se han reiniciado todos los datos. Se ha cargado una Clase Demo de ejemplo.", true);
+  });
+
+  // Tabs de curso
+  function renderCourseTabs() {
+    coursesTabs.innerHTML = "";
+    state.courses.forEach(course => {
+      const tab = document.createElement("div");
+      tab.className = "tab" + (course.id === state.activeCourseId ? " active" : "");
+      tab.dataset.id = course.id;
+      tab.innerHTML = `<span>${course.name}</span>`;
+      const close = document.createElement("span");
+      close.className = "close";
+      close.textContent = "✕";
+      close.title = "Eliminar curso";
+      close.addEventListener("click", (e) => {
+        e.stopPropagation();
+        deleteCourse(course.id);
+      });
+      tab.appendChild(close);
+      tab.addEventListener("click", () => {
+        state.activeCourseId = course.id;
+        saveState();
+        renderAll();
+      });
+      coursesTabs.appendChild(tab);
+    });
+  }
+
+  function deleteCourse(courseId) {
+    if (state.courses.length === 1) {
+      alert("Debe existir al menos un curso. No se puede eliminar el único curso.");
+      return;
+    }
+    const course = state.courses.find(c => c.id === courseId);
+    if (!course) return;
+    if (!confirm(`¿Eliminar el curso "${course.name}" y todos sus datos?`)) return;
+    state.courses = state.courses.filter(c => c.id !== courseId);
+    if (!state.courses.length) {
+      createDemoCourseIfNeeded();
+    }
+    state.activeCourseId = state.courses[0].id;
+    saveState();
+    renderAll();
+  }
+
+  addCourseBtn.addEventListener("click", () => {
+    const name = prompt("Nombre del nuevo curso (Ej: 1° Medio A):", "Nuevo curso");
+    if (!name) return;
+    const id = "curso-" + Date.now() + "-" + Math.random().toString(36).slice(2);
+    state.courses.push({
+      id,
+      name: name.trim(),
+      students: []
+    });
+    state.activeCourseId = id;
+    saveState();
+    renderAll();
+  });
+
+  resetCourseBtn.addEventListener("click", () => {
+    const course = getActiveCourse();
+    if (!course) return;
+    if (!confirm(`¿Reiniciar completamente el curso "${course.name}"? Esto borrará todos sus estudiantes, puntos e insignias.`)) return;
+    course.students = [];
+    saveState();
+    renderAll();
+    showMessage(mainMessage, `Se ha reiniciado el curso "${course.name}".`, true);
+  });
+
+  deleteCourseBtn.addEventListener("click", () => {
+    const course = getActiveCourse();
+    if (!course) return;
+    deleteCourse(course.id);
+  });
+
+  // Info de curso
+  function renderCourseInfo() {
+    const course = getActiveCourse();
+    if (!course) {
+      activeCourseInfo.textContent = "No hay cursos creados.";
+      return;
+    }
+    activeCourseInfo.textContent = `Curso activo: ${course.name} · Estudiantes: ${course.students.length}`;
+  }
+
+  // Importar estudiantes
+  function parseStudentsFromText(text) {
+    const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    if (!lines.length) return [];
+    const rows = lines.map(l => l.split(/\t|;/));
+    const header = rows[0].map(h => h.toLowerCase());
+    const nameIndex = header.findIndex(h => h.includes("nombre"));
+    if (nameIndex === -1) {
+      alert("No se encontró columna 'Nombre'. Asegúrate de incluir un encabezado con esa palabra.");
+      return [];
+    }
+    const result = [];
+    for (let i = 1; i < rows.length; i++) {
+      const row = rows[i];
+      const name = (row[nameIndex] || "").trim();
+      if (!name) continue;
+      result.push({ name });
+    }
+    return result;
+  }
+
+  importBtn.addEventListener("click", () => {
+    const text = importArea.value.trim();
+    if (!text) {
+      showMessage(mainMessage, "Pega primero tu tabla de estudiantes.", true);
+      return;
+    }
+    const parsed = parseStudentsFromText(text);
+    if (!parsed.length) {
+      showMessage(mainMessage, "No se encontraron estudiantes válidos.", true);
+      return;
+    }
+    const course = getActiveCourse();
+    if (!course) return;
+    course.students = parsed.map((s, idx) => {
+      const st = deepClone(baseStudentTemplate);
+      st.id = "st-" + Date.now() + "-" + idx;
+      st.name = s.name;
+      st.group = course.name; // Asignamos nombre del curso activo
+      st.level = 1;
+      st.xp = 0;
+      st.xpForNext = xpNeededForLevel(1);
+      st.totalPoints = 0;
+      return st;
+    });
+    saveState();
+    renderAll();
+    showMessage(mainMessage, `Se han importado ${course.students.length} estudiantes en el curso "${course.name}".`, true);
+  });
+
+  // XP / puntos y nivel
+  function addPointsToStudent(studentId, amount) {
+    const course = getActiveCourse();
+    if (!course) return;
+    const st = course.students.find(s => s.id === studentId);
+    if (!st) return;
+
+    st.totalPoints += amount;
+
+    let xp = st.xp + amount;
+    let level = st.level;
+    let xpForNext = st.xpForNext;
+    let leveledUp = false;
+
+    while (xp >= xpForNext) {
+      xp -= xpForNext;
+      level++;
+      xpForNext = xpNeededForLevel(level);
+      leveledUp = true;
+    }
+
+    st.level = level;
+    st.xp = xp;
+    st.xpForNext = xpForNext;
+
+    saveState();
+    renderStudentsTable();
+    fillStudentSelects();
+
+    if (leveledUp) {
+      logEvent(`🎉 ${st.name} ha subido a nivel ${level}.`);
+      showMessage(mainMessage, `${st.name} ha subido a nivel ${level}.`, true);
+    }
+  }
+
+  function spendPoints(studentId, amount) {
+    const course = getActiveCourse();
+    if (!course) return false;
+    const st = course.students.find(s => s.id === studentId);
+    if (!st) return false;
+    if (st.totalPoints < amount) return false;
+
+    st.totalPoints -= amount;
+    if (st.xp > st.totalPoints) st.xp = st.totalPoints;
+
+    saveState();
+    renderStudentsTable();
+    fillStudentSelects();
+    return true;
+  }
+
+  function giveBadgeToStudent(studentId, badgeName) {
+    const course = getActiveCourse();
+    if (!course) return;
+    const st = course.students.find(s => s.id === studentId);
+    if (!st) return;
+    st.badges.push({ name: badgeName, date: new Date().toISOString().slice(0, 10) });
+    saveState();
+    renderStudentsTable();
+    fillStudentSelects();
+  }
+
+  function addItemToStudent(studentId, itemName, cost) {
+    const course = getActiveCourse();
+    if (!course) return;
+    const st = course.students.find(s => s.id === studentId);
+    if (!st) return;
+    const item = {
+      id: "it-" + Date.now() + "-" + Math.random().toString(36).slice(2),
+      name: itemName,
+      cost,
+      date: new Date().toISOString().slice(0, 10),
+      status: "disponible"
+    };
+    st.items.push(item);
+    saveState();
+    renderStudentsTable();
+    fillStudentSelects();
+  }
+
+  function useItem(studentId, itemId) {
+    const course = getActiveCourse();
+    if (!course) return;
+    const st = course.students.find(s => s.id === studentId);
+    if (!st) return;
+    st.items = st.items.filter(it => it.id !== itemId);
+    saveState();
+    renderStudentsTable();
+    fillStudentSelects();
+  }
+
+  // Tabla de estudiantes
+  function renderStudentsTable() {
+    studentsTableBody.innerHTML = "";
+    const course = getActiveCourse();
+    if (!course || !course.students.length) {
+      const tr = document.createElement("tr");
+      const td = document.createElement("td");
+      td.colSpan = 5;
+      td.textContent = "Aún no hay estudiantes cargados en este curso.";
+      td.style.fontSize = "0.8rem";
+      td.style.color = getComputedStyle(document.body).getPropertyValue("--text-muted");
+      tr.appendChild(td);
+      studentsTableBody.appendChild(tr);
+      return;
+    }
+
+    course.students.forEach(st => {
+      const tr = document.createElement("tr");
+
+      const tdName = document.createElement("td");
+      tdName.textContent = st.name;
+
+      const tdGroup = document.createElement("td");
+      tdGroup.textContent = st.group || "-";
+
+      const tdLevel = document.createElement("td");
+      const lv = document.createElement("div");
+      lv.textContent = `Nivel ${st.level}`;
+      lv.style.fontSize = "0.78rem";
+
+      const bar = document.createElement("div");
+      bar.className = "xp-bar";
+      const fill = document.createElement("div");
+      fill.className = "xp-bar-fill";
+      const percent = st.xpForNext > 0 ? (st.xp / st.xpForNext) * 100 : 0;
+      fill.style.width = Math.min(100, percent) + "%";
+      bar.appendChild(fill);
+
+      const xpNum = document.createElement("div");
+      xpNum.className = "xp-num";
+      xpNum.textContent = `${st.xp}/${st.xpForNext} para subir · Total: ${st.totalPoints} ${currencyName()}`;
+
+      tdLevel.appendChild(lv);
+      tdLevel.appendChild(bar);
+      tdLevel.appendChild(xpNum);
+
+      const tdTags = document.createElement("td");
+      const tagsDiv = document.createElement("div");
+      tagsDiv.className = "table-tags";
+
+      if (st.badges.length) {
+        const label = document.createElement("span");
+        label.className = "tag-section-label";
+        label.textContent = "Insignias:";
+        tagsDiv.appendChild(label);
+
+        st.badges.forEach(b => {
+          const span = document.createElement("span");
+          span.className = "tag-pill tag-insignia";
+          span.textContent = b.name;
+          tagsDiv.appendChild(span);
+        });
+      }
+
+      if (st.items.length) {
+        if (st.badges.length) {
+          const br = document.createElement("span");
+          br.style.flexBasis = "100%";
+          tagsDiv.appendChild(br);
+        }
+        const labelItems = document.createElement("span");
+        labelItems.className = "tag-section-label";
+        labelItems.textContent = "Items:";
+        tagsDiv.appendChild(labelItems);
+
+        st.items.forEach(it => {
+          const span = document.createElement("span");
+          span.className = "tag-pill tag-item";
+          span.innerHTML = `🎟 ${it.name} (${it.cost} ${currencyName()})`;
+          const btn = document.createElement("button");
+          btn.textContent = "Usar";
+          btn.title = "Marcar este ítem como usado / retirado";
+          btn.setAttribute("data-tooltip", "Marcar este ítem como utilizado");
+          btn.addEventListener("click", () => {
+            useItem(st.id, it.id);
+            logEvent(`✅ ${st.name} ha usado el ítem "${it.name}".`);
+          });
+          span.appendChild(btn);
+          tagsDiv.appendChild(span);
+        });
+      }
+
+      if (!st.badges.length && !st.items.length) {
+        const span = document.createElement("span");
+        span.className = "small-muted";
+        span.textContent = "—";
+        tagsDiv.appendChild(span);
+      }
+
+      tdTags.appendChild(tagsDiv);
+
+      const tdActions = document.createElement("td");
+      const actionsDiv = document.createElement("div");
+      actionsDiv.className = "actions-cell";
+
+      const btn5 = document.createElement("button");
+      btn5.className = "btn btn-small btn-ghost";
+      btn5.textContent = `+5 ${currencyName()}`;
+      btn5.setAttribute("data-tooltip", "Dar 5 puntos rápidos a este estudiante");
+      btn5.addEventListener("click", () => addPointsToStudent(st.id, 5));
+
+      const btn10 = document.createElement("button");
+      btn10.className = "btn btn-small btn-ghost";
+      btn10.textContent = `+10 ${currencyName()}`;
+      btn10.setAttribute("data-tooltip", "Dar 10 puntos rápidos a este estudiante");
+      btn10.addEventListener("click", () => addPointsToStudent(st.id, 10));
+
+      const btn20 = document.createElement("button");
+      btn20.className = "btn btn-small btn-ghost";
+      btn20.textContent = `+20 ${currencyName()}`;
+      btn20.setAttribute("data-tooltip", "Dar 20 puntos rápidos a este estudiante");
+      btn20.addEventListener("click", () => addPointsToStudent(st.id, 20));
+
+      actionsDiv.appendChild(btn5);
+      actionsDiv.appendChild(btn10);
+      actionsDiv.appendChild(btn20);
+
+      tdActions.appendChild(actionsDiv);
+
+      tr.appendChild(tdName);
+      tr.appendChild(tdGroup);
+      tr.appendChild(tdLevel);
+      tr.appendChild(tdTags);
+      tr.appendChild(tdActions);
+
+      studentsTableBody.appendChild(tr);
+    });
+  }
+
+  // Selects estudiantes
+  function fillStudentSelects() {
+    const course = getActiveCourse();
+    const selects = [badgeStudentSelect, shopStudentSelect];
+
+    selects.forEach(sel => {
+      const previous = sel.value;
+      sel.innerHTML = '<option value="">Selecciona un estudiante...</option>';
+      if (course) {
+        course.students.forEach(st => {
+          const opt = document.createElement("option");
+          opt.value = st.id;
+          opt.textContent = st.name + (st.group ? ` (${st.group})` : "");
+          sel.appendChild(opt);
+        });
+      }
+      if (previous) sel.value = previous;
+    });
+  }
+
+  // Log
+  function logEvent(text) {
+    const time = new Date().toLocaleTimeString("es-CL", { hour: "2-digit", minute: "2-digit" });
+    const line = document.createElement("div");
+    line.textContent = `[${time}] ${text}`;
+    eventLog.prepend(line);
+  }
+
+  // Eventos
+  givePointsAllBtn.addEventListener("click", () => {
+    const course = getActiveCourse();
+    if (!course || !course.students.length) {
+      showMessage(mainMessage, "Primero debes cargar estudiantes en el curso activo.", true);
+      return;
+    }
+    const name = eventNameInput.value.trim() || "Evento sin nombre";
+    const amt = parseInt(eventAmountInput.value, 10) || 0;
+    if (amt <= 0) {
+      showMessage(mainMessage, "La cantidad de puntos debe ser mayor que 0.", true);
+      return;
+    }
+    course.students.forEach(st => addPointsToStudent(st.id, amt));
+    logEvent(`✨ Evento "${name}" otorgó +${amt} ${currencyName()} a ${course.students.length} estudiantes del curso "${course.name}".`);
+  });
+
+  giveBadgeBtn.addEventListener("click", () => {
+    const course = getActiveCourse();
+    if (!course || !course.students.length) {
+      showMessage(mainMessage, "Primero debes cargar estudiantes en el curso activo.", true);
+      return;
+    }
+    const id = badgeStudentSelect.value;
+    const badge = badgeTypeSelect.value;
+    if (!id) {
+      showMessage(mainMessage, "Selecciona un estudiante para asignar la insignia.", true);
+      return;
+    }
+    giveBadgeToStudent(id, badge);
+    const st = course.students.find(s => s.id === id);
+    logEvent(`🏅 ${st ? st.name : "Estudiante"} obtuvo la insignia "${badge}".`);
+  });
+
+  // Mercadito
+  function renderShopPrices() {
+    const cards = shopItemsContainer.querySelectorAll(".shop-card");
+    cards.forEach(card => {
+      const cost = parseInt(card.dataset.cost, 10) || 0;
+      const label = card.querySelector(".shop-price");
+      label.textContent = `Costo: ${cost} ${currencyName()}`;
+    });
+  }
+
+  shopItemsContainer.querySelectorAll(".shop-card").forEach(card => {
+    const btn = card.querySelector(".shop-buy");
+    btn.addEventListener("click", () => {
+      const course = getActiveCourse();
+      if (!course || !course.students.length) {
+        showMessage(shopMessage, "Primero debes cargar estudiantes en el curso activo.", true);
+        return;
+      }
+      const studentId = shopStudentSelect.value;
+      if (!studentId) {
+        showMessage(shopMessage, "Selecciona un estudiante para el canje.", true);
+        return;
+      }
+      const cost = parseInt(card.dataset.cost, 10) || 0;
+      const itemName = card.dataset.item || "Recompensa";
+      const st = course.students.find(s => s.id === studentId);
+      if (!st) return;
+
+      if (!spendPoints(studentId, cost)) {
+        showMessage(shopMessage, `${st.name} no tiene suficientes ${currencyName()} para "${itemName}".`, true);
+        return;
+      }
+      addItemToStudent(studentId, itemName, cost);
+      showMessage(shopMessage, `${st.name} ha canjeado "${itemName}" por ${cost} ${currencyName()}.`, true);
+      logEvent(`🛒 ${st.name} canjeó "${itemName}" por ${cost} ${currencyName()} en el curso "${course.name}".`);
+    });
+  });
+
+  // --- TOUR INTERACTIVO ---
+
+  const tourSteps = [
+    {
+      title: "Bienvenido/a al tablero",
+      text: "Aquí podrás gestionar múltiples cursos, puntos, niveles, insignias y recompensas. Vamos a ver rápidamente las secciones clave.",
+      target: null
+    },
+    {
+      title: "Cursos y pestañas",
+      text: "En esta zona puedes crear, cambiar y eliminar cursos. Cada pestaña tiene sus propios estudiantes y progreso.",
+      target: "#coursesTabs"
+    },
+    {
+      title: "Crear cursos",
+      text: "Con este botón creas un nuevo curso. Luego, todo lo que importes o registres quedará asociado a ese curso.",
+      target: "#addCourseBtn"
+    },
+    {
+      title: "Importar estudiantes",
+      text: "Pega aquí la lista desde Excel o Sheets, incluyendo la fila de encabezados. Luego haz clic en 'Importar estudiantes' para generar el curso.",
+      target: "#importArea"
+    },
+    {
+      title: "Tabla de progreso",
+      text: "Esta tabla muestra el nivel, puntos, insignias e ítems de cada estudiante. Desde aquí puedes dar puntos rápidos con los botones +5, +10, +20.",
+      target: "#studentsTableBody"
+    },
+    {
+      title: "Eventos, insignias y mercadito",
+      text: "En la derecha puedes otorgar puntos por eventos al curso completo y asignar insignias. Abajo tienes el mercadito para canjear recompensas usando los puntos acumulados.",
+      target: "#shopItems"
+    }
+  ];
+
+  function clearTourHighlights() {
+    document.querySelectorAll(".tour-highlight").forEach(el => {
+      el.classList.remove("tour-highlight");
+    });
+  }
+
+  function showTourStep(index) {
+    clearTourHighlights();
+    const step = tourSteps[index];
+    if (!step) {
+      endTour();
+      return;
+    }
+    tourTitleEl.textContent = step.title;
+    tourTextEl.textContent = step.text;
+
+    if (step.target) {
+      const targetEl = document.querySelector(step.target);
+      if (targetEl) {
+        targetEl.classList.add("tour-highlight");
+        targetEl.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    }
+    tourOverlay.style.display = "flex";
+  }
+
+  function startTour() {
+    if (tourActive) return;
+    tourActive = true;
+    currentTourIndex = 0;
+    tourDontShowCheckbox.checked = false;
+    showTourStep(currentTourIndex);
+  }
+
+  function endTour() {
+    tourActive = false;
+    tourOverlay.style.display = "none";
+    clearTourHighlights();
+    if (tourDontShowCheckbox.checked) {
+      state.tourCompleted = true;
+      saveState();
+    }
+  }
+
+  tourNextBtn.addEventListener("click", () => {
+    currentTourIndex++;
+    if (currentTourIndex >= tourSteps.length) {
+      endTour();
+    } else {
+      showTourStep(currentTourIndex);
+    }
+  });
+
+  tourSkipBtn.addEventListener("click", () => {
+    endTour();
+  });
+
+  // Render global
+  function renderAll() {
+    currencySelect.value = state.currency || "Puntos";
+    renderCourseTabs();
+    renderCourseInfo();
+    renderStudentsTable();
+    fillStudentSelects();
+    renderShopPrices();
+
+    // Iniciar tour si nunca se ha completado
+    if (!state.tourCompleted && !tourActive) {
+      setTimeout(startTour, 500);
+    }
+  }
+
+  renderAll();
+</script>
+</body>
+</html>
+
